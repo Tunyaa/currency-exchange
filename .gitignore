@@ -1,1 +1,26 @@
-/currency-exchange/target/
+# Maven
+target/
+*.war
+
+# SQLite БД
+*.db
+exchange.db
+
+# NetBeans
+nbproject/
+nbactions.xml
+
+# IDE
+.idea/
+*.iml
+out/
+
+# Emacs
+*~
+\#*\#
+.\#*
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list/
+tramp
