@@ -1,4 +1,4 @@
-package tunyaa.currencyexchange.X;
+package tunyaa.currencyexchange.exchangerate;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;

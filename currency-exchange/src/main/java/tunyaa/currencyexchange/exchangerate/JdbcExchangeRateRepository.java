@@ -1,4 +1,4 @@
-package tunyaa.currencyexchange.X;
+package tunyaa.currencyexchange.exchangerate;
 
 import java.sql.Connection;
 import java.sql.DriverManager;

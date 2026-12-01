@@ -1,4 +1,4 @@
-package tunyaa.currencyexchange.X;
+package tunyaa.currencyexchange.exchangerate;
 
 import java.math.BigDecimal;
 import tunyaa.currencyexchange.currency.Currency;
