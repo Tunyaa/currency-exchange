@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 import tunyaa.currencyexchange.common.exception.RateNotFoundException;
-import tunyaa.currencyexchange.exchangerate.ExchangeRate;
+import tunyaa.currencyexchange.ExchangeRate.ExchangeRate;
 
 public class FindCoefficient {
 

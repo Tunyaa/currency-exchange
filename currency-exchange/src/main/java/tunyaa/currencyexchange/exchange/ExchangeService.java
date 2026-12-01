@@ -5,8 +5,8 @@ import java.util.List;
 import tunyaa.currencyexchange.common.exception.CurrencyNotFoundException;
 import tunyaa.currencyexchange.currency.Currency;
 import tunyaa.currencyexchange.currency.CurrencyRepository;
-import tunyaa.currencyexchange.exchangerate.ExchangeRate;
-import tunyaa.currencyexchange.exchangerate.ExchangeRateRepository;
+import tunyaa.currencyexchange.ExchangeRate.ExchangeRate;
+import tunyaa.currencyexchange.ExchangeRate.ExchangeRateRepository;
 import tunyaa.currencyexchange.exchange.findcoefficient.FindCoefficient;
 
 public class ExchangeService {

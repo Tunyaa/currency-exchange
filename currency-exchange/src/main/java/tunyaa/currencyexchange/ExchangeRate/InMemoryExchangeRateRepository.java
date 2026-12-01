@@ -1,4 +1,4 @@
-package tunyaa.currencyexchange.exchangerate;
+package tunyaa.currencyexchange.ExchangeRate;
 
 import java.util.ArrayList;
 import java.util.HashMap;
