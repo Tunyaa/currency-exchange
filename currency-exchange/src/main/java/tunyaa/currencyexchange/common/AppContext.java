@@ -5,9 +5,9 @@ import tunyaa.currencyexchange.currency.CurrencyService;
 import tunyaa.currencyexchange.currency.JdbcCurrencyRepository;
 import tunyaa.currencyexchange.exchange.Exchange;
 import tunyaa.currencyexchange.exchange.ExchangeService;
-import tunyaa.currencyexchange.exchangerate.ExchangeRateRepository;
-import tunyaa.currencyexchange.exchangerate.ExchangeRateService;
-import tunyaa.currencyexchange.exchangerate.JdbcExchangeRateRepository;
+import tunyaa.currencyexchange.X.ExchangeRateRepository;
+import tunyaa.currencyexchange.X.ExchangeRateService;
+import tunyaa.currencyexchange.X.JdbcExchangeRateRepository;
 import tunyaa.currencyexchange.exchange.findcoefficient.FindCoefficient;
 
 public class AppContext {

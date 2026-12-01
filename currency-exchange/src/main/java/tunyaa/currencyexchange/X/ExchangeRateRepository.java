@@ -1,4 +1,4 @@
-package tunyaa.currencyexchange.exchangerate;
+package tunyaa.currencyexchange.X;
 
 import java.util.List;
 import java.util.Optional;
