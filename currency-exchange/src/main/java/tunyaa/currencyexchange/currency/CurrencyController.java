@@ -14,7 +14,6 @@ import tunyaa.currencyexchange.common.util.JsonUtil;
 @WebServlet("/currency/*")
 public class CurrencyController extends HttpServlet {
 
-    // GET /currency/EUR
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String pathInfo = req.getPathInfo();
@@ -30,6 +29,8 @@ public class CurrencyController extends HttpServlet {
             JsonUtil.write(resp, 200, currency);
         } catch (CurrencyNotFoundException e) {
             JsonUtil.write(resp, 404, Map.of("message", e.getMessage()));
+        } catch (IllegalArgumentException e) {
+            JsonUtil.write(resp, 400, Map.of("message", e.getMessage()));
         }
     }
 

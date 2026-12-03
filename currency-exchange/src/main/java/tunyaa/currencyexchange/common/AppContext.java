@@ -13,10 +13,8 @@ import tunyaa.currencyexchange.exchange.findcoefficient.FindCoefficient;
 public class AppContext {
 
     public static final CurrencyRepository CURRENCY_REPOSITORY
-            //            = new InMemoryCurrencyRepository();
             = new JdbcCurrencyRepository();
     public static final ExchangeRateRepository EXCHANGE_RATE_REPOSITORY
-            //            = new InMemoryExchangeRateRepository();
             = new JdbcExchangeRateRepository();
 
     public static final CurrencyService CURRENCY_SERVICE

@@ -16,13 +16,11 @@ import tunyaa.currencyexchange.common.util.JsonUtil;
 @WebServlet("/exchangeRates")
 public class ExchangeRateController extends HttpServlet {
 
-    // GET /exchangeRates
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         JsonUtil.write(resp, 200, AppContext.EXCHANGE_RATE_SERVICE.getExchangeRates());
     }
 
-    // POST /exchangeRates
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String baseCurrencyCode = req.getParameter("baseCurrencyCode");
@@ -42,7 +40,9 @@ public class ExchangeRateController extends HttpServlet {
             JsonUtil.write(resp, 409, Map.of("message", e.getMessage()));
         } catch (CurrencyNotFoundException e) {
             JsonUtil.write(resp, 404, Map.of("message", e.getMessage()));
-        } catch (RuntimeException e) {
+        } catch(IllegalArgumentException e){
+            JsonUtil.write(resp, 400, Map.of("message", e.getMessage()));
+        }catch (RuntimeException e) {
             JsonUtil.write(resp, 400, Map.of("message", e.getMessage()));
         }
     }

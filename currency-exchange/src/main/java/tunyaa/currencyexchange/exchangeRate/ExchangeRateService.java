@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import tunyaa.currencyexchange.common.exception.CurrencyNotFoundException;
 import tunyaa.currencyexchange.common.exception.ExchangeRateNotFoundException;
+import tunyaa.currencyexchange.common.util.CurrencyCodeValidator;
 import tunyaa.currencyexchange.currency.Currency;
 import tunyaa.currencyexchange.currency.CurrencyRepository;
 
@@ -17,42 +18,50 @@ public class ExchangeRateService {
         this.currencyRepository = currencyRepository;
     }
 
-    // GET /exchangeRates  Получение списка всех обменных курсов
     public List<ExchangeRate> getExchangeRates() {
         return exchangeRateRepository.findAll();
     }
 
-    // GET /exchangeRate/USD&RUB  Получение обменного курса
     public ExchangeRate getExchangeRate(String baseCode, String targetCode) {
-        return exchangeRateRepository.findByPair(baseCode, targetCode)
-                .orElseThrow(() -> new ExchangeRateNotFoundException("ExchangeRate not found! " + baseCode + " - " + targetCode + "."));
+        String normalizeBaseCode = CurrencyCodeValidator.normalizeAndValidate(baseCode);
+        String normalizeTargetCode = CurrencyCodeValidator.normalizeAndValidate(targetCode);
+        return exchangeRateRepository.findByPair(normalizeBaseCode, normalizeTargetCode)
+                .orElseThrow(() -> new ExchangeRateNotFoundException("ExchangeRate not found! " + normalizeBaseCode + " - " + normalizeTargetCode + "."));
     }
 
-    // POST /exchangeRates  Добавление нового обменного курса в базу
     public ExchangeRate addExchangeRate(String baseCode, String targetCode, BigDecimal rate) {
         if (rate == null || rate.compareTo(BigDecimal.ZERO) <= 0) {
             throw new RuntimeException("Rate must be positive");
         }
-        if (baseCode.equals(targetCode)) {
+
+        String normalizeBaseCode = CurrencyCodeValidator.normalizeAndValidate(baseCode);
+        String normalizeTargetCode = CurrencyCodeValidator.normalizeAndValidate(targetCode);
+
+        if (normalizeBaseCode.equals(normalizeTargetCode)) {
             throw new IllegalArgumentException("Cannot create a exchange rate to itself");
         }
-        Currency baseCurrency = currencyRepository.findByCode(baseCode).orElseThrow(() -> new CurrencyNotFoundException(baseCode));
-        Currency targetCurrency = currencyRepository.findByCode(targetCode).orElseThrow(() -> new CurrencyNotFoundException(targetCode));
+
+        Currency baseCurrency = currencyRepository.findByCode(normalizeBaseCode).orElseThrow(() -> new CurrencyNotFoundException(normalizeBaseCode));
+        Currency targetCurrency = currencyRepository.findByCode(normalizeTargetCode).orElseThrow(() -> new CurrencyNotFoundException(normalizeTargetCode));
         ExchangeRate exchangeRate = new ExchangeRate(baseCurrency, targetCurrency, rate);
         return exchangeRateRepository.save(exchangeRate);
     }
 
-    // PATCH /exchangeRate/USDRUB  Обновление существующего в базе обменного курса
     public ExchangeRate updateExchangeRate(String baseCode, String targetCode, BigDecimal rate) {
         if (rate == null || rate.compareTo(BigDecimal.ZERO) <= 0) {
             throw new RuntimeException("Rate must be positive");
         }
-        if (baseCode.equals(targetCode)) {
+
+        String normalizeBaseCode = CurrencyCodeValidator.normalizeAndValidate(baseCode);
+        String normalizeTargetCode = CurrencyCodeValidator.normalizeAndValidate(targetCode);
+
+        if (normalizeBaseCode.equals(normalizeTargetCode)) {
             throw new IllegalArgumentException("Base currency matches the target currency");
         }
+
         ExchangeRate existing = getExchangeRate(
-                baseCode,
-                targetCode);
+                normalizeBaseCode,
+                normalizeTargetCode);
 
         ExchangeRate updated = new ExchangeRate(
                 existing.getId(),

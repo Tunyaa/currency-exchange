@@ -10,12 +10,12 @@ import java.math.BigDecimal;
 import java.util.Map;
 import tunyaa.currencyexchange.common.AppContext;
 import tunyaa.currencyexchange.common.exception.ExchangeRateNotFoundException;
+import tunyaa.currencyexchange.common.util.CurrencyCodeValidator;
 import tunyaa.currencyexchange.common.util.JsonUtil;
 
 @WebServlet("/exchangeRate/*")
 public class ExchangeRatePairController extends HttpServlet {
 
-    // GET /exchangeRate/USDRUB
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String baseCurrencyCode;
@@ -35,7 +35,6 @@ public class ExchangeRatePairController extends HttpServlet {
         }
     }
 
-    // PATCH /exchangeRate/USDRUB
     @Override
     protected void doPatch(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
@@ -53,11 +52,8 @@ public class ExchangeRatePairController extends HttpServlet {
         }
         String rate = req.getParameter("rate");
 
-        if (baseCurrencyCode == null || targetCurrencyCode == null || rate == null) {
-            JsonUtil.write(resp, 400, Map.of("message", "Missing form fields: "
-                    + "baseCurrencyCode - " + baseCurrencyCode
-                    + ", targetCurrencyCode - " + targetCurrencyCode
-                    + ", rate - " + rate));
+        if (rate == null) {
+            JsonUtil.write(resp, 400, Map.of("message", "Missing form field: rate"));
             return;
         }
 
@@ -93,8 +89,8 @@ public class ExchangeRatePairController extends HttpServlet {
             throw new IllegalArgumentException("Pair must be 6 chars, e.g. USDRUB");
         }
 
-        codes[0] = pair.substring(0, 3);
-        codes[1] = pair.substring(3);
+        codes[0] = CurrencyCodeValidator.normalizeAndValidate(pair.substring(0, 3));
+        codes[1] = CurrencyCodeValidator.normalizeAndValidate(pair.substring(3));
         return codes;
     }
 

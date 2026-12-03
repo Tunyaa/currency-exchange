@@ -3,6 +3,7 @@ package tunyaa.currencyexchange.exchange;
 import java.math.BigDecimal;
 import java.util.List;
 import tunyaa.currencyexchange.common.exception.CurrencyNotFoundException;
+import tunyaa.currencyexchange.common.util.CurrencyCodeValidator;
 import tunyaa.currencyexchange.currency.Currency;
 import tunyaa.currencyexchange.currency.CurrencyRepository;
 import tunyaa.currencyexchange.exchangerate.ExchangeRate;
@@ -23,23 +24,26 @@ public class ExchangeService {
         this.exchange = exchange;
     }
 
-    // GET /exchange обмен
-    public ExchangeResponse exchange(String from, String to, BigDecimal amount) {
-        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Amount cannot be 0 or negative.");
+    public ExchangeResponse exchange(String baseCode, String targetCode, BigDecimal amount) {
+        if (amount.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Amount cannot be negative.");
         }
-        if (from.equals(to)) {
+
+        String normalizeBaseCode = CurrencyCodeValidator.normalizeAndValidate(baseCode);
+        String normalizeTargetCode = CurrencyCodeValidator.normalizeAndValidate(targetCode);
+
+        if (normalizeBaseCode.equals(normalizeTargetCode)) {
             throw new IllegalArgumentException("Cannot exchange currency to itself");
         }
 
         List<ExchangeRate> rates = exchangeRateRepository.findAll();
-        BigDecimal coef = findCoefficient.find(rates, from, to);
+        BigDecimal coef = findCoefficient.find(rates, normalizeBaseCode, normalizeTargetCode);
         BigDecimal convertedAmount = exchange.calculate(amount, coef);
 
-        Currency baseCurrency = currencyRepository.findByCode(from)
-                .orElseThrow(() -> new CurrencyNotFoundException(from));
-        Currency targetCurrency = currencyRepository.findByCode(to)
-                .orElseThrow(() -> new CurrencyNotFoundException(to));
+        Currency baseCurrency = currencyRepository.findByCode(normalizeBaseCode)
+                .orElseThrow(() -> new CurrencyNotFoundException(normalizeBaseCode));
+        Currency targetCurrency = currencyRepository.findByCode(normalizeTargetCode)
+                .orElseThrow(() -> new CurrencyNotFoundException(normalizeTargetCode));
 
         return new ExchangeResponse(baseCurrency, targetCurrency, coef, amount, convertedAmount);
     }

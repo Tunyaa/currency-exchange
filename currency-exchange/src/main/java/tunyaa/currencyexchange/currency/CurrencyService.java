@@ -2,6 +2,7 @@ package tunyaa.currencyexchange.currency;
 
 import java.util.List;
 import tunyaa.currencyexchange.common.exception.CurrencyNotFoundException;
+import tunyaa.currencyexchange.common.util.CurrencyCodeValidator;
 
 public class CurrencyService {
 
@@ -11,28 +12,25 @@ public class CurrencyService {
         this.currencyRepository = currencyRepository;
     }
 
-    //GET /currencies Получение списка валют
     public List<Currency> getCurrencies() {
         return currencyRepository.findAll();
     }
 
-    //GET /currency/EUR Получение валюты
     public Currency getCurrency(String code) {
-        return currencyRepository.findByCode(code)
-                .orElseThrow(() -> new CurrencyNotFoundException(code));
+        String normalizeCode = CurrencyCodeValidator.normalizeAndValidate(code);
+        return currencyRepository.findByCode(normalizeCode)
+                .orElseThrow(() -> new CurrencyNotFoundException(normalizeCode));
     }
 
-    //POST /currencies  Добавление новой валюты
     public Currency addCurrency(String name, String code, String sign) {
-        if (checkCurrencyField(name, code, sign)) {
-            return currencyRepository.save(name, code, sign);
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Currency name is required");
         }
-        throw new IllegalArgumentException("Currency fields cannot be empty. Code must contains 3 characters");
+        if (sign == null || sign.isBlank()) {
+            throw new IllegalArgumentException("Currency sign is required");
+        }
+        code = CurrencyCodeValidator.normalizeAndValidate(code);
+        return currencyRepository.save(name.trim(), code, sign.trim());
     }
 
-    private boolean checkCurrencyField(String name, String code, String sign) {
-        return name != null && !name.isBlank()
-                && code != null && code.length() == 3
-                && sign != null && !sign.isBlank();
-    }
 }

@@ -15,23 +15,21 @@ import tunyaa.currencyexchange.common.util.JsonUtil;
 @WebServlet("/exchange")
 public class ExchangeController extends HttpServlet {
 
-    // GET /exchange?from=BASE_CURRENCY_CODE&to=TARGET_CURRENCY_CODE&amount=$AMOUNT
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String from = req.getParameter("from");
-        String to = req.getParameter("to");
+        String baseCurrencyCode = req.getParameter("from");
+        String targetCurrencyCode = req.getParameter("to");
         String amountStr = req.getParameter("amount");
 
-        if (from == null || to == null || amountStr == null) {
+        if (baseCurrencyCode == null || targetCurrencyCode == null || amountStr == null) {
             JsonUtil.write(resp, 400, Map.of("message", "Missing parameters"));
             return;
         }
 
         try {
             BigDecimal amount = new BigDecimal(amountStr);
-            ExchangeResponse exchangeResponse = AppContext.EXCHANGE_SERVICE.exchange(from, to, amount);
+            ExchangeResponse exchangeResponse = AppContext.EXCHANGE_SERVICE.exchange(baseCurrencyCode, targetCurrencyCode, amount);
             JsonUtil.write(resp, 200, exchangeResponse);
-            return;
         } catch (NumberFormatException e) {
             JsonUtil.write(resp, 400, Map.of("message", "Invalid amount"));
         } catch (IllegalArgumentException e) {

@@ -13,11 +13,10 @@ public class CurrencyCodeValidator {
         }
 
         throw new IllegalArgumentException(
-                "Invalid currency code - " + code + ". \n"
-                + "Currency fields cannot be empty. Code must contain 3 Latin letters. ");
+                "Invalid currency code '" + code + "': must be 3 Latin letters (e.g. USD)");
     }
-    
-    public static boolean isValid(String code){
+
+    public static boolean isValid(String code) {
         try {
             normalizeAndValidate(code);
             return true;
