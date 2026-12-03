@@ -47,43 +47,25 @@ public class FindCoefficient {
     }
 
     private BigDecimal findTransit(List<ExchangeRate> rates, String from, String to) {
-        for (ExchangeRate first : rates) {
-            if (first.getBaseCurrency().getCode().equals(from)) {
-                String middle = first.getTargetCurrency().getCode();
+        BigDecimal fromToUsd = findCoefficientBetween(rates, from, "USD");
+        if (fromToUsd == null) {
+            return null;
+        }
 
-                for (ExchangeRate second : rates) {
-                    if (second.getBaseCurrency().getCode().equals(middle)
-                            && second.getTargetCurrency().getCode().equals(to)) {
-                        return first.getRate()
-                                .multiply(second.getRate())
-                                .setScale(20, RoundingMode.HALF_UP);
-                    }
-                    if (second.getTargetCurrency().getCode().equals(middle)
-                            && second.getBaseCurrency().getCode().equals(to)) {
-                        return first.getRate().divide(second.getRate(), 20, RoundingMode.HALF_UP);
-                    }
-                }
-            }
-            if (first.getTargetCurrency().getCode().equals(from)) {
-                String middle = first.getBaseCurrency().getCode();
+        BigDecimal usdToTarget = findCoefficientBetween(rates, "USD", to);
+        if (usdToTarget == null) {
+            return null;
+        }
 
-                for (ExchangeRate second : rates) {
-                    if (second.getBaseCurrency().getCode().equals(middle)
-                            && second.getTargetCurrency().getCode().equals(to)) {
-                        return second.getRate().divide(first.getRate(), 20, RoundingMode.HALF_UP);
-                    }
-                    if (second.getTargetCurrency().getCode().equals(middle)
-                            && second.getBaseCurrency().getCode().equals(to)) {
-                        return BigDecimal.ONE.divide(
-                                first.getRate().multiply(second.getRate()),
-                                20,
-                                RoundingMode.HALF_UP
-                        );
-                    }
-                }
+        return fromToUsd.multiply(usdToTarget);
+    }
+
+    private BigDecimal findCoefficientBetween(List<ExchangeRate> rates, String from, String to) {
+        for (ExchangeRate rate : rates) {
+            if (rate.getBaseCurrency().equals(from) && rate.getTargetCurrency().equals(to)) {
+                return rate.getRate();
             }
         }
         throw new RateNotFoundException(from, to);
-
     }
 }
