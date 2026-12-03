@@ -3,69 +3,47 @@ package tunyaa.currencyexchange.exchange.findcoefficient;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
+import java.util.Optional;
 import tunyaa.currencyexchange.common.exception.RateNotFoundException;
 import tunyaa.currencyexchange.exchangerate.ExchangeRate;
 
 public class FindCoefficient {
 
     public BigDecimal find(List<ExchangeRate> rates, String from, String to) {
-        BigDecimal direct = findDirect(rates, from, to);
-        if (direct != null) {
-            return direct;
-        }
-
-        BigDecimal reverse = findReverse(rates, from, to);
-        if (reverse != null) {
-            return reverse;
-        }
-
-        BigDecimal transit = findTransit(rates, from, to);
-        if (transit != null) {
-            return transit;
-        }
-
-        throw new RateNotFoundException(from, to);
+        return findDirect(rates, from, to)
+                .or(() -> findReverse(rates, from, to))
+                .or(() -> findTransit(rates, from, to))
+                .orElseThrow(() -> new RateNotFoundException(from, to));
     }
 
-    private BigDecimal findDirect(List<ExchangeRate> rates, String from, String to) {
-        for (ExchangeRate exchangeRate : rates) {
-            if (exchangeRate.getBaseCurrency().getCode().equals(from) && exchangeRate.getTargetCurrency().getCode().equals(to)) {
-                return exchangeRate.getRate();
-            }
-        }
-        return null;
+    private Optional<BigDecimal> findDirect(List<ExchangeRate> rates, String from, String to) {
+        return findCoefficientBetween(rates, from, to);
     }
 
-    private BigDecimal findReverse(List<ExchangeRate> rates, String from, String to) {
-        for (ExchangeRate exchangeRate : rates) {
-            if (exchangeRate.getTargetCurrency().getCode().equals(from) && exchangeRate.getBaseCurrency().getCode().equals(to)) {
-                return BigDecimal.ONE.divide(exchangeRate.getRate(), 20, RoundingMode.HALF_UP);
-
-            }
-        }
-        return null;
+    private Optional<BigDecimal> findReverse(List<ExchangeRate> rates, String from, String to) {
+        return findCoefficientBetween(rates, to, from)
+                .map(rate -> BigDecimal.ONE.divide(rate, 20, RoundingMode.HALF_UP));
     }
 
-    private BigDecimal findTransit(List<ExchangeRate> rates, String from, String to) {
-        BigDecimal fromToUsd = findCoefficientBetween(rates, from, "USD");
-        if (fromToUsd == null) {
-            return null;
+    private Optional<BigDecimal> findTransit(List<ExchangeRate> rates, String from, String to) {
+        Optional<BigDecimal> fromToUsd = findReverse(rates, from, "USD");
+
+        Optional<BigDecimal> usdToTarget = findCoefficientBetween(rates, "USD", to);
+
+        if (fromToUsd.isPresent() && usdToTarget.isPresent()) {
+            return Optional.of(
+                    fromToUsd.get().multiply(usdToTarget.get()));
         }
 
-        BigDecimal usdToTarget = findCoefficientBetween(rates, "USD", to);
-        if (usdToTarget == null) {
-            return null;
-        }
-
-        return fromToUsd.multiply(usdToTarget);
+        return Optional.empty();
     }
 
-    private BigDecimal findCoefficientBetween(List<ExchangeRate> rates, String from, String to) {
+    private Optional<BigDecimal> findCoefficientBetween(List<ExchangeRate> rates, String from, String to) {
         for (ExchangeRate rate : rates) {
-            if (rate.getBaseCurrency().equals(from) && rate.getTargetCurrency().equals(to)) {
-                return rate.getRate();
+            if (rate.getBaseCurrency().getCode().equals(from) && rate.getTargetCurrency().getCode().equals(to)) {
+                return Optional.of(rate.getRate());
             }
         }
-        throw new RateNotFoundException(from, to);
+        return Optional.empty();
     }
 }
