@@ -31,15 +31,6 @@ public class JdbcCurrencyRepository implements CurrencyRepository {
         return result;
     }
 
-    private Currency mapRow(ResultSet rs) throws SQLException {
-        return new Currency(
-                rs.getLong("id"),
-                rs.getString("name"),
-                rs.getString("code"),
-                rs.getString("sign")
-        );
-    }
-
     @Override
     public Optional<Currency> findByCode(String code) {
         String sql = "SELECT id, code, name, sign FROM currencies WHERE code = ?";
@@ -86,4 +77,12 @@ public class JdbcCurrencyRepository implements CurrencyRepository {
         }
     }
 
+    private Currency mapRow(ResultSet rs) throws SQLException {
+        return new Currency(
+                rs.getLong("id"),
+                rs.getString("name"),
+                rs.getString("code"),
+                rs.getString("sign")
+        );
+    }
 }
