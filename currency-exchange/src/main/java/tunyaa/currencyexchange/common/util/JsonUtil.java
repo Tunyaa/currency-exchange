@@ -5,9 +5,12 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.Reader;
 
-public class JsonUtil {
+public final class JsonUtil {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
+
+    private JsonUtil() {
+    }
 
     public static void write(HttpServletResponse resp, int status, Object body) throws IOException {
         resp.setStatus(status);
