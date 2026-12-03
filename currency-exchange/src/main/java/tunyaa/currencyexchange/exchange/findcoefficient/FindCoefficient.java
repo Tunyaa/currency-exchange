@@ -39,7 +39,7 @@ public class FindCoefficient {
     private BigDecimal findReverse(List<ExchangeRate> rates, String from, String to) {
         for (ExchangeRate exchangeRate : rates) {
             if (exchangeRate.getTargetCurrency().getCode().equals(from) && exchangeRate.getBaseCurrency().getCode().equals(to)) {
-                return BigDecimal.ONE.divide(exchangeRate.getRate(), 6, RoundingMode.HALF_UP);
+                return BigDecimal.ONE.divide(exchangeRate.getRate(), 20, RoundingMode.HALF_UP);
 
             }
         }
@@ -56,11 +56,11 @@ public class FindCoefficient {
                             && second.getTargetCurrency().getCode().equals(to)) {
                         return first.getRate()
                                 .multiply(second.getRate())
-                                .setScale(6, RoundingMode.HALF_UP);
+                                .setScale(20, RoundingMode.HALF_UP);
                     }
                     if (second.getTargetCurrency().getCode().equals(middle)
                             && second.getBaseCurrency().getCode().equals(to)) {
-                        return first.getRate().divide(second.getRate(), 6, RoundingMode.HALF_UP);
+                        return first.getRate().divide(second.getRate(), 20, RoundingMode.HALF_UP);
                     }
                 }
             }
@@ -70,13 +70,13 @@ public class FindCoefficient {
                 for (ExchangeRate second : rates) {
                     if (second.getBaseCurrency().getCode().equals(middle)
                             && second.getTargetCurrency().getCode().equals(to)) {
-                        return second.getRate().divide(first.getRate(), 6, RoundingMode.HALF_UP);
+                        return second.getRate().divide(first.getRate(), 20, RoundingMode.HALF_UP);
                     }
                     if (second.getTargetCurrency().getCode().equals(middle)
                             && second.getBaseCurrency().getCode().equals(to)) {
                         return BigDecimal.ONE.divide(
                                 first.getRate().multiply(second.getRate()),
-                                6,
+                                20,
                                 RoundingMode.HALF_UP
                         );
                     }
