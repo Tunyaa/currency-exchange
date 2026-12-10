@@ -17,9 +17,9 @@ public class CurrencyListController extends HttpServlet {
 
 	@Override
 	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		List<CurrencyResponseDTO> dtos = AppContext.CURRENCY_SERVICE.getCurrencies()
+		List<CurrencyResponseDto> dtos = AppContext.CURRENCY_SERVICE.getCurrencies()
 				.stream()
-				.map(CurrencyResponseDTO::from)
+				.map(CurrencyResponseDto::from)
 				.toList();
 		JsonUtil.write(resp, 200, dtos);
 	}
@@ -38,7 +38,7 @@ public class CurrencyListController extends HttpServlet {
 
 		try {
 			Currency created = AppContext.CURRENCY_SERVICE.addCurrency(name, code, sign);
-			JsonUtil.write(resp, 201, CurrencyResponseDTO.from(created));
+			JsonUtil.write(resp, 201, CurrencyResponseDto.from(created));
 		} catch (DuplicateException e) {
 			JsonUtil.write(resp, 409, Map.of("message", e.getMessage()));
 		} catch (RuntimeException e) {
