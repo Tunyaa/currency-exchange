@@ -38,7 +38,7 @@ public class CurrencyListController extends HttpServlet {
 
 		try {
 			Currency created = AppContext.CURRENCY_SERVICE.addCurrency(name, code, sign);
-			JsonUtil.write(resp, 201, created);
+			JsonUtil.write(resp, 201, CurrencyResponseDTO.from(created));
 		} catch (DuplicateException e) {
 			JsonUtil.write(resp, 409, Map.of("message", e.getMessage()));
 		} catch (RuntimeException e) {
