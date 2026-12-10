@@ -27,7 +27,7 @@ public class ExchangeRatePairController extends HttpServlet {
             targetCurrencyCode = pair[1];
             ExchangeRate rate = AppContext.EXCHANGE_RATE_SERVICE
                     .getExchangeRate(baseCurrencyCode, targetCurrencyCode);
-            JsonUtil.write(resp, 200, rate);
+            JsonUtil.write(resp, 200, ExchangeRateResponseDto.from(rate));
         } catch (ExchangeRateNotFoundException e) {
             JsonUtil.write(resp, 404, Map.of("message", e.getMessage()));
         } catch (IllegalArgumentException e) {
@@ -63,7 +63,7 @@ public class ExchangeRatePairController extends HttpServlet {
                     targetCurrencyCode,
                     new BigDecimal(rate));
 
-            JsonUtil.write(resp, 200, updateExchangeRate);
+            JsonUtil.write(resp, 200, ExchangeRateResponseDto.from(updateExchangeRate));
         } catch (NumberFormatException e) {
             JsonUtil.write(resp, 400, Map.of("message", "Invalid rate"));
         } catch (IllegalArgumentException e) {
