@@ -3,11 +3,11 @@ package tunyaa.currencyexchange.exchange;
 import java.math.BigDecimal;
 
 import tunyaa.currencyexchange.currency.Currency;
-import tunyaa.currencyexchange.currency.CurrencyResponseDto;
+import tunyaa.currencyexchange.currency.CurrencyResponse;
 
 public record ExchangeResponse(
-		CurrencyResponseDto baseCurrency,
-		CurrencyResponseDto targetCurrency,
+		CurrencyResponse baseCurrency,
+		CurrencyResponse targetCurrency,
 		BigDecimal rate,
 		BigDecimal amount,
 		BigDecimal convertedAmount) {
@@ -20,8 +20,8 @@ public record ExchangeResponse(
 
 	) {
 		return new ExchangeResponse(
-				CurrencyResponseDto.from(base),
-				CurrencyResponseDto.from(target),
+				CurrencyResponse.from(base),
+				CurrencyResponse.from(target),
 				rate, amount, convertedAmount);
 	}
 }
