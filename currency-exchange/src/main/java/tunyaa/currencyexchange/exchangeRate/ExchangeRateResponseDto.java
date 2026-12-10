@@ -1,12 +1,12 @@
 package tunyaa.currencyexchange.exchangerate;
 
 import java.math.BigDecimal;
-import java.util.Currency;
+
 
 import tunyaa.currencyexchange.currency.CurrencyResponseDto;
 
 public record ExchangeRateResponseDto(
-		Long id,
+		long id,
 		CurrencyResponseDto baseCurrency,
 		CurrencyResponseDto targetCurrency,
 		BigDecimal rate) {
