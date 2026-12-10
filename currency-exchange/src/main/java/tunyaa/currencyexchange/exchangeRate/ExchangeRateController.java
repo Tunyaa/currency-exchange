@@ -19,9 +19,9 @@ public class ExchangeRateController extends HttpServlet {
 
 	@Override
 	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		List<ExchangeRateResponseDto> dtos = AppContext.EXCHANGE_RATE_SERVICE.getExchangeRates()
+		List<ExchangeRateResponse> dtos = AppContext.EXCHANGE_RATE_SERVICE.getExchangeRates()
 				.stream()
-				.map(ExchangeRateResponseDto::from)
+				.map(ExchangeRateResponse::from)
 		    .toList();
 		JsonUtil.write(resp, 200, dtos);
     }
@@ -40,7 +40,7 @@ public class ExchangeRateController extends HttpServlet {
 			}
 			ExchangeRate created = AppContext.EXCHANGE_RATE_SERVICE.addExchangeRate(baseCurrencyCode,
 					targetCurrencyCode, new BigDecimal(rate));
-			JsonUtil.write(resp, 201, ExchangeRateResponseDto.from(created));
+			JsonUtil.write(resp, 201, ExchangeRateResponse.from(created));
 		} catch (NumberFormatException e) {
 			JsonUtil.write(resp, 400, Map.of("message", "Invalid rate"));
 		} catch (DuplicateException e) {

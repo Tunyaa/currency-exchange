@@ -46,7 +46,7 @@ public class ExchangeService {
         Currency targetCurrency = currencyRepository.findByCode(normalizeTargetCode)
                 .orElseThrow(() -> new CurrencyNotFoundException(normalizeTargetCode));
         
-        return new ExchangeResponse(baseCurrency, targetCurrency, coef.setScale(6, RoundingMode.HALF_UP), amount, convertedAmount);
+        return ExchangeResponse.from(baseCurrency, targetCurrency, coef.setScale(6, RoundingMode.HALF_UP), amount, convertedAmount);
     }
     
 }
