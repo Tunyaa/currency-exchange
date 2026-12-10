@@ -7,9 +7,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import tunyaa.currencyexchange.common.AppContext;
 import tunyaa.currencyexchange.common.exception.DuplicateException;
+import tunyaa.currencyexchange.common.util.ErrorResponse;
 import tunyaa.currencyexchange.common.util.JsonUtil;
 
 @WebServlet("/currencies")
@@ -32,7 +32,7 @@ public class CurrencyListController extends HttpServlet {
 		String sign = req.getParameter("sign");
 
 		if (name == null || code == null || sign == null) {
-			JsonUtil.write(resp, 400, Map.of("message", "Missing form fields: name, code, sign"));
+			JsonUtil.write(resp, 400, new ErrorResponse("Missing form fields: name, code, sign"));
 			return;
 		}
 
@@ -40,9 +40,9 @@ public class CurrencyListController extends HttpServlet {
 			Currency created = AppContext.CURRENCY_SERVICE.addCurrency(name, code, sign);
 			JsonUtil.write(resp, 201, CurrencyResponse.from(created));
 		} catch (DuplicateException e) {
-			JsonUtil.write(resp, 409, Map.of("message", e.getMessage()));
+			JsonUtil.write(resp, 409, new ErrorResponse(e.getMessage()));
 		} catch (RuntimeException e) {
-			JsonUtil.write(resp, 400, Map.of("message", e.getMessage()));
+			JsonUtil.write(resp, 400, new ErrorResponse(e.getMessage()));
 		}
 	}
 

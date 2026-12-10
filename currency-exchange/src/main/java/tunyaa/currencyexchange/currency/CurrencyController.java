@@ -6,9 +6,9 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.Map;
 import tunyaa.currencyexchange.common.AppContext;
 import tunyaa.currencyexchange.common.exception.CurrencyNotFoundException;
+import tunyaa.currencyexchange.common.util.ErrorResponse;
 import tunyaa.currencyexchange.common.util.JsonUtil;
 
 @WebServlet("/currency/*")
@@ -19,7 +19,7 @@ public class CurrencyController extends HttpServlet {
         String pathInfo = req.getPathInfo();
 
         if (pathInfo == null || pathInfo.equals("/")) {
-            JsonUtil.write(resp, 400, Map.of("message", "Code required"));
+            JsonUtil.write(resp, 400, new ErrorResponse("Code required"));
             return;
         }
 
@@ -28,9 +28,9 @@ public class CurrencyController extends HttpServlet {
             Currency currency = AppContext.CURRENCY_SERVICE.getCurrency(code);
             JsonUtil.write(resp, 200, CurrencyResponse.from(currency));
         } catch (CurrencyNotFoundException e) {
-            JsonUtil.write(resp, 404, Map.of("message", e.getMessage()));
+            JsonUtil.write(resp, 404, new ErrorResponse(e.getMessage()));
         } catch (IllegalArgumentException e) {
-            JsonUtil.write(resp, 400, Map.of("message", e.getMessage()));
+            JsonUtil.write(resp, 400, new ErrorResponse(e.getMessage()));
         }
     }
 

@@ -7,10 +7,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.util.Map;
 import tunyaa.currencyexchange.common.AppContext;
 import tunyaa.currencyexchange.common.exception.ExchangeRateNotFoundException;
 import tunyaa.currencyexchange.common.util.CurrencyCodeValidator;
+import tunyaa.currencyexchange.common.util.ErrorResponse;
 import tunyaa.currencyexchange.common.util.JsonUtil;
 
 @WebServlet("/exchangeRate/*")
@@ -29,9 +29,9 @@ public class ExchangeRatePairController extends HttpServlet {
                     .getExchangeRate(baseCurrencyCode, targetCurrencyCode);
             JsonUtil.write(resp, 200, ExchangeRateResponse.from(rate));
         } catch (ExchangeRateNotFoundException e) {
-            JsonUtil.write(resp, 404, Map.of("message", e.getMessage()));
+            JsonUtil.write(resp, 404, new ErrorResponse(e.getMessage()));
         } catch (IllegalArgumentException e) {
-            JsonUtil.write(resp, 400, Map.of("message", e.getMessage()));
+            JsonUtil.write(resp, 400, new ErrorResponse(e.getMessage()));
         }
     }
 
@@ -47,13 +47,13 @@ public class ExchangeRatePairController extends HttpServlet {
             targetCurrencyCode = pair[1];
 
         } catch (IllegalArgumentException e) {
-            JsonUtil.write(resp, 400, Map.of("message", e.getMessage()));
+            JsonUtil.write(resp, 400, new ErrorResponse(e.getMessage()));
             return;
         }
         String rate = req.getParameter("rate");
 
         if (rate == null) {
-            JsonUtil.write(resp, 400, Map.of("message", "Missing form field: rate"));
+            JsonUtil.write(resp, 400, new ErrorResponse("Missing form field: rate"));
             return;
         }
 
@@ -65,13 +65,13 @@ public class ExchangeRatePairController extends HttpServlet {
 
             JsonUtil.write(resp, 200, ExchangeRateResponse.from(updateExchangeRate));
         } catch (NumberFormatException e) {
-            JsonUtil.write(resp, 400, Map.of("message", "Invalid rate"));
+            JsonUtil.write(resp, 400, new ErrorResponse("Invalid rate"));
         } catch (IllegalArgumentException e) {
-            JsonUtil.write(resp, 400, Map.of("message", e.getMessage()));
+            JsonUtil.write(resp, 400, new ErrorResponse(e.getMessage()));
         } catch (ExchangeRateNotFoundException e) {
-            JsonUtil.write(resp, 404, Map.of("message", e.getMessage()));
+            JsonUtil.write(resp, 404, new ErrorResponse(e.getMessage()));
         } catch (RuntimeException e) {
-            JsonUtil.write(resp, 400, Map.of("message", e.getMessage()));
+            JsonUtil.write(resp, 400, new ErrorResponse(e.getMessage()));
         }
 
     }

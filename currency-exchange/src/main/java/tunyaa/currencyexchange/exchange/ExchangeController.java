@@ -7,9 +7,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.util.Map;
 import tunyaa.currencyexchange.common.AppContext;
 import tunyaa.currencyexchange.common.exception.RateNotFoundException;
+import tunyaa.currencyexchange.common.util.ErrorResponse;
 import tunyaa.currencyexchange.common.util.JsonUtil;
 
 @WebServlet("/exchange")
@@ -22,7 +22,7 @@ public class ExchangeController extends HttpServlet {
         String amountStr = req.getParameter("amount");
 
         if (baseCurrencyCode == null || targetCurrencyCode == null || amountStr == null) {
-            JsonUtil.write(resp, 400, Map.of("message", "Missing parameters"));
+            JsonUtil.write(resp, 400, new ErrorResponse("Missing parameters"));
             return;
         }
 
@@ -31,11 +31,11 @@ public class ExchangeController extends HttpServlet {
             ExchangeResponse exchangeResponse = AppContext.EXCHANGE_SERVICE.exchange(baseCurrencyCode, targetCurrencyCode, amount);
             JsonUtil.write(resp, 200, exchangeResponse);
         } catch (NumberFormatException e) {
-            JsonUtil.write(resp, 400, Map.of("message", "Invalid amount"));
+            JsonUtil.write(resp, 400, new ErrorResponse("Invalid amount"));
         } catch (IllegalArgumentException e) {
-            JsonUtil.write(resp, 400, Map.of("message", e.getMessage()));
+            JsonUtil.write(resp, 400, new ErrorResponse(e.getMessage()));
         } catch (RateNotFoundException e) {
-            JsonUtil.write(resp, 404, Map.of("message", e.getMessage()));
+            JsonUtil.write(resp, 404, new ErrorResponse(e.getMessage()));
         }
 
     }
