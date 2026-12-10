@@ -26,7 +26,7 @@ public class CurrencyController extends HttpServlet {
         String code = pathInfo.substring(1);
         try {
             Currency currency = AppContext.CURRENCY_SERVICE.getCurrency(code);
-            JsonUtil.write(resp, 200, currency);
+            JsonUtil.write(resp, 200, CurrencyResponseDTO.from(currency));
         } catch (CurrencyNotFoundException e) {
             JsonUtil.write(resp, 404, Map.of("message", e.getMessage()));
         } catch (IllegalArgumentException e) {
