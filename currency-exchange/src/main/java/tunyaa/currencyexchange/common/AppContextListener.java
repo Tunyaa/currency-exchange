@@ -3,6 +3,7 @@ package tunyaa.currencyexchange.common;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
+import jakarta.servlet.annotation.WebListener;
 import tunyaa.currencyexchange.currency.CurrencyRepository;
 import tunyaa.currencyexchange.currency.CurrencyService;
 import tunyaa.currencyexchange.currency.JdbcCurrencyRepository;
@@ -13,6 +14,7 @@ import tunyaa.currencyexchange.exchangerate.ExchangeRateRepository;
 import tunyaa.currencyexchange.exchangerate.ExchangeRateService;
 import tunyaa.currencyexchange.exchangerate.JdbcExchangeRateRepository;
 
+@WebListener
 public class AppContextListener implements ServletContextListener {
 
 	@Override
@@ -28,9 +30,11 @@ public class AppContextListener implements ServletContextListener {
 
 		ServletContext context = sce.getServletContext();
 
-		context.setAttribute("currenceService", currencyService);
+		context.setAttribute("currencyService", currencyService);
 		context.setAttribute("exchangeRateService", exchangeRateService);
 		context.setAttribute("exchangeService", exchangeService);
+
+		sce.getServletContext().log("AppContextListener: services initialized");
 		
 	}
 
