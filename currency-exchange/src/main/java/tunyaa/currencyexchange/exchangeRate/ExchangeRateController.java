@@ -1,14 +1,14 @@
 package tunyaa.currencyexchange.exchangerate;
 
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.List;
+
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.math.BigDecimal;
-import java.util.List;
-import tunyaa.currencyexchange.common.AppContext;
 import tunyaa.currencyexchange.common.exception.CurrencyNotFoundException;
 import tunyaa.currencyexchange.common.exception.DuplicateException;
 import tunyaa.currencyexchange.common.util.ErrorResponse;
@@ -17,14 +17,23 @@ import tunyaa.currencyexchange.common.util.JsonUtil;
 @WebServlet("/exchangeRates")
 public class ExchangeRateController extends HttpServlet {
 
+	private ExchangeRateService exchangeRateService;
+
+	@Override
+	public void init() throws ServletException {
+		super.init();
+		this.exchangeRateService = (ExchangeRateService) getServletContext().getAttribute("exchangeRateService");
+	}
+
 	@Override
 	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		List<ExchangeRateResponse> dtos = AppContext.EXCHANGE_RATE_SERVICE.getExchangeRates()
+		List<ExchangeRateResponse> dtos = exchangeRateService.getExchangeRates()
 				.stream()
 				.map(ExchangeRateResponse::from)
-		    .toList();
+				.toList();
+
 		JsonUtil.write(resp, 200, dtos);
-    }
+	}
 
 	@Override
 	protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -38,8 +47,9 @@ public class ExchangeRateController extends HttpServlet {
 						new ErrorResponse("Missing form fields: baseCurrencyCode, targetCurrencyCode, rate"));
 				return;
 			}
-			ExchangeRate created = AppContext.EXCHANGE_RATE_SERVICE.addExchangeRate(baseCurrencyCode,
-					targetCurrencyCode, new BigDecimal(rate));
+
+			ExchangeRate created = exchangeRateService
+					.addExchangeRate(baseCurrencyCode, targetCurrencyCode, new BigDecimal(rate));
 			JsonUtil.write(resp, 201, ExchangeRateResponse.from(created));
 		} catch (NumberFormatException e) {
 			JsonUtil.write(resp, 400, new ErrorResponse("Invalid rate"));
