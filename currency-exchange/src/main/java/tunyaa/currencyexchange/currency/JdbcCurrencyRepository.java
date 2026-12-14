@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import tunyaa.currencyexchange.common.exception.DuplicateException;
+import tunyaa.currencyexchange.common.exception.RepositoryException;
 
 public class JdbcCurrencyRepository implements CurrencyRepository {
 
@@ -26,7 +27,7 @@ public class JdbcCurrencyRepository implements CurrencyRepository {
                 result.add(mapRow(resultSet));
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to load currencies", e);
+            throw new RepositoryException("Failed to load currencies", e);
         }
         return result;
     }
@@ -46,7 +47,7 @@ public class JdbcCurrencyRepository implements CurrencyRepository {
             }
 
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to find currency by code: " + code, e);
+            throw new RepositoryException("Failed to find currency by code: " + code, e);
         }
     }
 
@@ -73,7 +74,7 @@ public class JdbcCurrencyRepository implements CurrencyRepository {
             if (e.getMessage().contains("UNIQUE constraint")) {
                 throw new DuplicateException("Currency already exists: " + code);
             }
-            throw new RuntimeException("Failed to save currency: " + code, e);
+            throw new RepositoryException("Failed to save currency: " + code, e);
         }
     }
 

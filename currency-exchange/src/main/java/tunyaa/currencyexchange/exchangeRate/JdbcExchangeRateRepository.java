@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import tunyaa.currencyexchange.common.exception.DuplicateException;
+import tunyaa.currencyexchange.common.exception.RepositoryException;
 import tunyaa.currencyexchange.currency.Currency;
 
 public class JdbcExchangeRateRepository implements ExchangeRateRepository {
@@ -46,7 +47,7 @@ public class JdbcExchangeRateRepository implements ExchangeRateRepository {
             return allExchangeRates;
 
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to find exchange rates", e);
+            throw new RepositoryException("Failed to find exchange rates", e);
         }
     }
 
@@ -83,7 +84,7 @@ public class JdbcExchangeRateRepository implements ExchangeRateRepository {
             }
 
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to find rate: " + baseCode + " -> " + targetCode, e);
+            throw new RepositoryException("Failed to find rate: " + baseCode + " -> " + targetCode, e);
         }
     }
 
@@ -119,7 +120,7 @@ public class JdbcExchangeRateRepository implements ExchangeRateRepository {
                         + " -> "
                         + exchangeRate.getTargetCurrency().getCode());
             }
-            throw new RuntimeException("Failed to save exchange rate", e);
+            throw new RepositoryException("Failed to save exchange rate", e);
         }
     }
 
@@ -140,7 +141,7 @@ public class JdbcExchangeRateRepository implements ExchangeRateRepository {
             return exchangeRate;
 
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to update exchange rate: " + exchangeRate.getId(), e);
+            throw new RepositoryException("Failed to update exchange rate: " + exchangeRate.getId(), e);
         }
     }
 
