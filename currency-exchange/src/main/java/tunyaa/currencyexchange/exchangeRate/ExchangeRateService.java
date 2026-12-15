@@ -31,7 +31,7 @@ public class ExchangeRateService {
 
     public ExchangeRate addExchangeRate(String baseCode, String targetCode, BigDecimal rate) {
         if (rate == null || rate.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new RuntimeException("Rate must be positive");
+            throw new IllegalArgumentException("Rate must be positive");
         }
 
         String normalizeBaseCode = CurrencyCodeValidator.normalizeAndValidate(baseCode);
@@ -49,7 +49,7 @@ public class ExchangeRateService {
 
     public ExchangeRate updateExchangeRate(String baseCode, String targetCode, BigDecimal rate) {
         if (rate == null || rate.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new RuntimeException("Rate must be positive");
+            throw new IllegalArgumentException("Rate must be positive");
         }
 
         String normalizeBaseCode = CurrencyCodeValidator.normalizeAndValidate(baseCode);
