@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import tunyaa.currencyexchange.common.exception.DuplicateException;
+import tunyaa.currencyexchange.common.exception.ExchangeRateNotFoundException;
 import tunyaa.currencyexchange.common.exception.RepositoryException;
 import tunyaa.currencyexchange.currency.Currency;
 
@@ -110,7 +111,7 @@ public class JdbcExchangeRateRepository implements ExchangeRateRepository {
                             exchangeRate.getRate()
                     );
                 }
-                throw new RuntimeException("No ID returned after INSERT");
+                throw new RepositoryException("No ID returned after INSERT");
             }
 
         } catch (SQLException e) {
@@ -136,7 +137,7 @@ public class JdbcExchangeRateRepository implements ExchangeRateRepository {
             int updated = statement.executeUpdate();
 
             if (updated == 0) {
-                throw new RuntimeException("Exchange rate with id " + exchangeRate.getId() + " not found");
+                throw new ExchangeRateNotFoundException("Exchange rate with id " + exchangeRate.getId() + " not found");
             }
             return exchangeRate;
 

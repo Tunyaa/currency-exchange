@@ -67,7 +67,7 @@ public class JdbcCurrencyRepository implements CurrencyRepository {
                     long id = resultSet.getLong(1);
                     return new Currency(id, name, code, sign);
                 }
-                throw new RuntimeException("No ID returned after INSERT");
+                throw new RepositoryException("No ID returned after INSERT");
             }
 
         } catch (SQLException e) {
