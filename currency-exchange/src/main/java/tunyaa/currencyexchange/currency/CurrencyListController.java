@@ -8,7 +8,6 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import tunyaa.currencyexchange.common.exception.DuplicateException;
 import tunyaa.currencyexchange.common.util.ErrorResponse;
 import tunyaa.currencyexchange.common.util.JsonUtil;
 
@@ -45,14 +44,9 @@ public class CurrencyListController extends HttpServlet {
 			return;
 		}
 
-		try {
-			Currency created = currencyService.addCurrency(name, code, sign);
-			JsonUtil.write(resp, 201, CurrencyResponse.from(created));
-		} catch (DuplicateException e) {
-			JsonUtil.write(resp, 409, new ErrorResponse(e.getMessage()));
-		} catch (RuntimeException e) {
-			JsonUtil.write(resp, 400, new ErrorResponse(e.getMessage()));
-		}
+		Currency created = currencyService.addCurrency(name, code, sign);
+		JsonUtil.write(resp, 201, CurrencyResponse.from(created));
+
 	}
 
 }

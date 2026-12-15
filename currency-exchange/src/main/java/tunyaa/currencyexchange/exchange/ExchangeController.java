@@ -8,7 +8,6 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import tunyaa.currencyexchange.common.exception.RateNotFoundException;
 import tunyaa.currencyexchange.common.util.ErrorResponse;
 import tunyaa.currencyexchange.common.util.JsonUtil;
 
@@ -34,18 +33,15 @@ public class ExchangeController extends HttpServlet {
 			return;
 		}
 
+		BigDecimal parsedAmount;
 		try {
-			BigDecimal amount = new BigDecimal(amountStr);
-
-			ExchangeResponse exchangeResponse = exchangeService.exchange(baseCurrencyCode, targetCurrencyCode, amount);
-			JsonUtil.write(resp, 200, exchangeResponse);
+			parsedAmount = new BigDecimal(amountStr);
 		} catch (NumberFormatException e) {
-			JsonUtil.write(resp, 400, new ErrorResponse("Invalid amount"));
-		} catch (IllegalArgumentException e) {
-			JsonUtil.write(resp, 400, new ErrorResponse(e.getMessage()));
-		} catch (RateNotFoundException e) {
-			JsonUtil.write(resp, 404, new ErrorResponse(e.getMessage()));
+			throw new IllegalArgumentException("Invalid amount: " + amountStr);
 		}
+		ExchangeResponse exchangeResponse = exchangeService.exchange(baseCurrencyCode, targetCurrencyCode,
+				parsedAmount);
+		JsonUtil.write(resp, 200, exchangeResponse);
 
 	}
 

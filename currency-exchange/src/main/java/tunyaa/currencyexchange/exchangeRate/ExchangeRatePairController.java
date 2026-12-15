@@ -8,7 +8,6 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import tunyaa.currencyexchange.common.exception.ExchangeRateNotFoundException;
 import tunyaa.currencyexchange.common.util.CurrencyCodeValidator;
 import tunyaa.currencyexchange.common.util.ErrorResponse;
 import tunyaa.currencyexchange.common.util.JsonUtil;
@@ -29,18 +28,12 @@ public class ExchangeRatePairController extends HttpServlet {
 		String baseCurrencyCode;
 		String targetCurrencyCode;
 
-		try {
-			String[] pair = parsePair(req.getPathInfo());
-			baseCurrencyCode = pair[0];
-			targetCurrencyCode = pair[1];
+		String[] pair = parsePair(req.getPathInfo());
+		baseCurrencyCode = pair[0];
+		targetCurrencyCode = pair[1];
 
-			ExchangeRate rate = exchangeRateService.getExchangeRate(baseCurrencyCode, targetCurrencyCode);
-			JsonUtil.write(resp, 200, ExchangeRateResponse.from(rate));
-		} catch (ExchangeRateNotFoundException e) {
-			JsonUtil.write(resp, 404, new ErrorResponse(e.getMessage()));
-		} catch (IllegalArgumentException e) {
-			JsonUtil.write(resp, 400, new ErrorResponse(e.getMessage()));
-		}
+		ExchangeRate rate = exchangeRateService.getExchangeRate(baseCurrencyCode, targetCurrencyCode);
+		JsonUtil.write(resp, 200, ExchangeRateResponse.from(rate));
 	}
 
 	@Override
@@ -49,15 +42,10 @@ public class ExchangeRatePairController extends HttpServlet {
 		String baseCurrencyCode;
 		String targetCurrencyCode;
 
-		try {
-			String[] pair = parsePair(req.getPathInfo());
-			baseCurrencyCode = pair[0];
-			targetCurrencyCode = pair[1];
+		String[] pair = parsePair(req.getPathInfo());
+		baseCurrencyCode = pair[0];
+		targetCurrencyCode = pair[1];
 
-		} catch (IllegalArgumentException e) {
-			JsonUtil.write(resp, 400, new ErrorResponse(e.getMessage()));
-			return;
-		}
 		String rate = req.getParameter("rate");
 
 		if (rate == null) {
@@ -65,20 +53,16 @@ public class ExchangeRatePairController extends HttpServlet {
 			return;
 		}
 
+		BigDecimal parsedRate;
 		try {
-
-			ExchangeRate updateExchangeRate = exchangeRateService.updateExchangeRate(baseCurrencyCode,
-					targetCurrencyCode, new BigDecimal(rate));
-			JsonUtil.write(resp, 200, ExchangeRateResponse.from(updateExchangeRate));
+			parsedRate = new BigDecimal(rate);
 		} catch (NumberFormatException e) {
-			JsonUtil.write(resp, 400, new ErrorResponse("Invalid rate"));
-		} catch (IllegalArgumentException e) {
-			JsonUtil.write(resp, 400, new ErrorResponse(e.getMessage()));
-		} catch (ExchangeRateNotFoundException e) {
-			JsonUtil.write(resp, 404, new ErrorResponse(e.getMessage()));
-		} catch (RuntimeException e) {
-			JsonUtil.write(resp, 400, new ErrorResponse(e.getMessage()));
+			throw new IllegalArgumentException("Invalid rate: " + rate);
 		}
+
+		ExchangeRate updateExchangeRate = exchangeRateService.updateExchangeRate(baseCurrencyCode,
+				targetCurrencyCode, parsedRate);
+		JsonUtil.write(resp, 200, ExchangeRateResponse.from(updateExchangeRate));
 
 	}
 

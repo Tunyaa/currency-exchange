@@ -9,8 +9,6 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import tunyaa.currencyexchange.common.exception.CurrencyNotFoundException;
-import tunyaa.currencyexchange.common.exception.DuplicateException;
 import tunyaa.currencyexchange.common.util.ErrorResponse;
 import tunyaa.currencyexchange.common.util.JsonUtil;
 
@@ -41,27 +39,23 @@ public class ExchangeRateController extends HttpServlet {
 		String targetCurrencyCode = req.getParameter("targetCurrencyCode");
 		String rate = req.getParameter("rate");
 
-		try {
-			if (baseCurrencyCode == null || targetCurrencyCode == null || rate == null) {
-				JsonUtil.write(resp, 400,
-						new ErrorResponse("Missing form fields: baseCurrencyCode, targetCurrencyCode, rate"));
-				return;
-			}
-
-			ExchangeRate created = exchangeRateService
-					.addExchangeRate(baseCurrencyCode, targetCurrencyCode, new BigDecimal(rate));
-			JsonUtil.write(resp, 201, ExchangeRateResponse.from(created));
-		} catch (NumberFormatException e) {
-			JsonUtil.write(resp, 400, new ErrorResponse("Invalid rate"));
-		} catch (DuplicateException e) {
-			JsonUtil.write(resp, 409, new ErrorResponse(e.getMessage()));
-		} catch (CurrencyNotFoundException e) {
-			JsonUtil.write(resp, 404, new ErrorResponse(e.getMessage()));
-		} catch (IllegalArgumentException e) {
-			JsonUtil.write(resp, 400, new ErrorResponse(e.getMessage()));
-		} catch (RuntimeException e) {
-			JsonUtil.write(resp, 400, new ErrorResponse(e.getMessage()));
+		if (baseCurrencyCode == null || targetCurrencyCode == null || rate == null) {
+			JsonUtil.write(resp, 400,
+					new ErrorResponse("Missing form fields: baseCurrencyCode, targetCurrencyCode, rate"));
+			return;
 		}
+
+
+		BigDecimal parsedRate;
+		try {
+			parsedRate =  new BigDecimal(rate);
+		} catch (NumberFormatException e) {
+			throw new IllegalArgumentException("Invalid rate: " + rate);
+		}
+
+		ExchangeRate created = exchangeRateService
+				.addExchangeRate(baseCurrencyCode, targetCurrencyCode, parsedRate);
+		JsonUtil.write(resp, 201, ExchangeRateResponse.from(created));
 	}
 
 }
