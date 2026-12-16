@@ -13,7 +13,7 @@ public class DatabaseInitializer implements ServletContextListener {
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {
-        String url = "jdbc:sqlite:exchange.db";
+        String url = DbConfig.getUrl();
         sce.getServletContext().log("DB init START");
 
         try {

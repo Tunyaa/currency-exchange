@@ -9,12 +9,14 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import tunyaa.currencyexchange.config.DbConfig;
 import tunyaa.currencyexchange.exception.DuplicateException;
 import tunyaa.currencyexchange.exception.RepositoryException;
 
 public class JdbcCurrencyRepository implements CurrencyRepository {
 
-    private static final String URL = "jdbc:sqlite:exchange.db";
+    private static final String URL = DbConfig.getUrl();
 
     @Override
     public List<Currency> findAll() {

@@ -12,11 +12,12 @@ import java.util.Optional;
 import tunyaa.currencyexchange.exception.DuplicateException;
 import tunyaa.currencyexchange.exception.ExchangeRateNotFoundException;
 import tunyaa.currencyexchange.exception.RepositoryException;
+import tunyaa.currencyexchange.config.DbConfig;
 import tunyaa.currencyexchange.currency.Currency;
 
 public class JdbcExchangeRateRepository implements ExchangeRateRepository {
 
-    private static final String URL = "jdbc:sqlite:exchange.db";
+	private static final String URL = DbConfig.getUrl();
 
     @Override
     public List<ExchangeRate> findAll() {
