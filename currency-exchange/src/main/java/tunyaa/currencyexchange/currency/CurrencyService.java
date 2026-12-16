@@ -1,8 +1,8 @@
 package tunyaa.currencyexchange.currency;
 
 import java.util.List;
-import tunyaa.currencyexchange.common.exception.CurrencyNotFoundException;
-import tunyaa.currencyexchange.common.util.CurrencyCodeValidator;
+import tunyaa.currencyexchange.exception.CurrencyNotFoundException;
+import tunyaa.currencyexchange.util.CurrencyCodeValidator;
 
 public class CurrencyService {
 

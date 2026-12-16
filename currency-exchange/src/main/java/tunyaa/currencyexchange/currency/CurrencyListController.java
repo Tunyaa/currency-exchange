@@ -8,8 +8,8 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import tunyaa.currencyexchange.common.util.ErrorResponse;
-import tunyaa.currencyexchange.common.util.JsonUtil;
+import tunyaa.currencyexchange.util.ErrorResponse;
+import tunyaa.currencyexchange.util.JsonUtil;
 
 @WebServlet("/currencies")
 public class CurrencyListController extends HttpServlet {

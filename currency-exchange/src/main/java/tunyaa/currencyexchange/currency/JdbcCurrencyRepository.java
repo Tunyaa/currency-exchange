@@ -9,8 +9,8 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import tunyaa.currencyexchange.common.exception.DuplicateException;
-import tunyaa.currencyexchange.common.exception.RepositoryException;
+import tunyaa.currencyexchange.exception.DuplicateException;
+import tunyaa.currencyexchange.exception.RepositoryException;
 
 public class JdbcCurrencyRepository implements CurrencyRepository {
 

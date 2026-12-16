@@ -1,4 +1,4 @@
-package tunyaa.currencyexchange.common;
+package tunyaa.currencyexchange.filter;
 
 import java.io.IOException;
 
@@ -8,13 +8,13 @@ import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import tunyaa.currencyexchange.common.exception.CurrencyNotFoundException;
-import tunyaa.currencyexchange.common.exception.DuplicateException;
-import tunyaa.currencyexchange.common.exception.ExchangeRateNotFoundException;
-import tunyaa.currencyexchange.common.exception.RateNotFoundException;
-import tunyaa.currencyexchange.common.exception.RepositoryException;
-import tunyaa.currencyexchange.common.util.ErrorResponse;
-import tunyaa.currencyexchange.common.util.JsonUtil;
+import tunyaa.currencyexchange.exception.CurrencyNotFoundException;
+import tunyaa.currencyexchange.exception.DuplicateException;
+import tunyaa.currencyexchange.exception.ExchangeRateNotFoundException;
+import tunyaa.currencyexchange.exception.RateNotFoundException;
+import tunyaa.currencyexchange.exception.RepositoryException;
+import tunyaa.currencyexchange.util.ErrorResponse;
+import tunyaa.currencyexchange.util.JsonUtil;
 
 @WebFilter("/*")
 public class ExceptionHandlingFilter extends HttpFilter {

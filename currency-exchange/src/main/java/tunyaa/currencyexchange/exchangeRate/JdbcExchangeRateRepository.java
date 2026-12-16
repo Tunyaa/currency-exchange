@@ -9,9 +9,9 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import tunyaa.currencyexchange.common.exception.DuplicateException;
-import tunyaa.currencyexchange.common.exception.ExchangeRateNotFoundException;
-import tunyaa.currencyexchange.common.exception.RepositoryException;
+import tunyaa.currencyexchange.exception.DuplicateException;
+import tunyaa.currencyexchange.exception.ExchangeRateNotFoundException;
+import tunyaa.currencyexchange.exception.RepositoryException;
 import tunyaa.currencyexchange.currency.Currency;
 
 public class JdbcExchangeRateRepository implements ExchangeRateRepository {

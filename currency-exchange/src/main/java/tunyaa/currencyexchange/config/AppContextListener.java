@@ -1,4 +1,4 @@
-package tunyaa.currencyexchange.common;
+package tunyaa.currencyexchange.config;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;

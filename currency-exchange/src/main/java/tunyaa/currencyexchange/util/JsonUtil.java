@@ -1,4 +1,4 @@
-package tunyaa.currencyexchange.common.util;
+package tunyaa.currencyexchange.util;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;

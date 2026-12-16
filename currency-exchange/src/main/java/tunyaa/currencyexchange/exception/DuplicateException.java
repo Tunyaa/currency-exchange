@@ -1,4 +1,4 @@
-package tunyaa.currencyexchange.common.exception;
+package tunyaa.currencyexchange.exception;
 
 public class DuplicateException extends RuntimeException {
 

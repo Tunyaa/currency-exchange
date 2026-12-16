@@ -2,9 +2,9 @@ package tunyaa.currencyexchange.exchangerate;
 
 import java.math.BigDecimal;
 import java.util.List;
-import tunyaa.currencyexchange.common.exception.CurrencyNotFoundException;
-import tunyaa.currencyexchange.common.exception.ExchangeRateNotFoundException;
-import tunyaa.currencyexchange.common.util.CurrencyCodeValidator;
+import tunyaa.currencyexchange.exception.CurrencyNotFoundException;
+import tunyaa.currencyexchange.exception.ExchangeRateNotFoundException;
+import tunyaa.currencyexchange.util.CurrencyCodeValidator;
 import tunyaa.currencyexchange.currency.Currency;
 import tunyaa.currencyexchange.currency.CurrencyRepository;
 

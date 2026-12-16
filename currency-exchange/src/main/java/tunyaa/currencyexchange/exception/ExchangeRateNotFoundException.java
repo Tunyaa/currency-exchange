@@ -1,4 +1,4 @@
-package tunyaa.currencyexchange.common.exception;
+package tunyaa.currencyexchange.exception;
 
 public class ExchangeRateNotFoundException extends RuntimeException {
 

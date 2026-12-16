@@ -1,4 +1,4 @@
-package tunyaa.currencyexchange.common.util;
+package tunyaa.currencyexchange.util;
 
 public class CurrencyCodeValidator {
 
