@@ -5,7 +5,7 @@ import java.math.RoundingMode;
 import java.util.List;
 import java.util.Optional;
 import tunyaa.currencyexchange.exception.RateNotFoundException;
-import tunyaa.currencyexchange.exchangerate.ExchangeRate;
+import tunyaa.currencyexchange.exchangeate.ExchangeRate;
 
 public class FindCoefficient {
 

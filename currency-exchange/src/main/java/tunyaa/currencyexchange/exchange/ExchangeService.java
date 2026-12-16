@@ -7,8 +7,8 @@ import tunyaa.currencyexchange.exception.CurrencyNotFoundException;
 import tunyaa.currencyexchange.util.CurrencyCodeValidator;
 import tunyaa.currencyexchange.currency.Currency;
 import tunyaa.currencyexchange.currency.CurrencyRepository;
-import tunyaa.currencyexchange.exchangerate.ExchangeRate;
-import tunyaa.currencyexchange.exchangerate.ExchangeRateRepository;
+import tunyaa.currencyexchange.exchangeate.ExchangeRate;
+import tunyaa.currencyexchange.exchangeate.ExchangeRateRepository;
 import tunyaa.currencyexchange.exchange.findcoefficient.FindCoefficient;
 
 public class ExchangeService {

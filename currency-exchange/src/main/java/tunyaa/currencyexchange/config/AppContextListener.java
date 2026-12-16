@@ -10,9 +10,9 @@ import tunyaa.currencyexchange.currency.JdbcCurrencyRepository;
 import tunyaa.currencyexchange.exchange.Exchange;
 import tunyaa.currencyexchange.exchange.ExchangeService;
 import tunyaa.currencyexchange.exchange.findcoefficient.FindCoefficient;
-import tunyaa.currencyexchange.exchangerate.ExchangeRateRepository;
-import tunyaa.currencyexchange.exchangerate.ExchangeRateService;
-import tunyaa.currencyexchange.exchangerate.JdbcExchangeRateRepository;
+import tunyaa.currencyexchange.exchangeate.ExchangeRateRepository;
+import tunyaa.currencyexchange.exchangeate.ExchangeRateService;
+import tunyaa.currencyexchange.exchangeate.JdbcExchangeRateRepository;
 
 @WebListener
 public class AppContextListener implements ServletContextListener {
