@@ -3,6 +3,10 @@ package tunyaa.currencyexchange.config;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -11,45 +15,44 @@ import java.sql.Statement;
 @WebListener
 public class DatabaseInitializer implements ServletContextListener {
 
-    @Override
-    public void contextInitialized(ServletContextEvent sce) {
-        String url = DbConfig.getUrl();
-        sce.getServletContext().log("DB init START");
+	@Override
+	public void contextInitialized(ServletContextEvent sce) {
+		sce.getServletContext().log("DB init START, URL = " + DbConfig.getUrl());
 
-        try {
-            Class.forName("org.sqlite.JDBC");
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException("SQLite JDBC driver not found on classpath", e);
-        }
+		try {
+			Class.forName("org.sqlite.JDBC");
+		} catch (ClassNotFoundException e) {
+			throw new RuntimeException("SQLite driver not found", e);
+		}
 
-        try (Connection conn = DriverManager.getConnection(url); Statement stmt = conn.createStatement()) {
+		String schema = loadSchema();
 
-            stmt.executeUpdate("""
-            CREATE TABLE IF NOT EXISTS currencies (
-                id      INTEGER PRIMARY KEY AUTOINCREMENT,
-                code    TEXT NOT NULL UNIQUE,
-                name    TEXT NOT NULL,
-                sign    TEXT NOT NULL
-            )
-        """);
-            sce.getServletContext().log("DB init: currencies created");
+		try (Connection conn = DriverManager.getConnection(DbConfig.getUrl());
+				Statement stmt = conn.createStatement()) {
 
-            stmt.executeUpdate("""
-            CREATE TABLE IF NOT EXISTS exchange_rates (
-                id                 INTEGER PRIMARY KEY AUTOINCREMENT,
-                base_currency_id   INTEGER NOT NULL,
-                target_currency_id INTEGER NOT NULL,
-                rate               DECIMAL(10,6) NOT NULL,
-                FOREIGN KEY (base_currency_id)   REFERENCES currencies(id),
-                FOREIGN KEY (target_currency_id) REFERENCES currencies(id),
-                UNIQUE (base_currency_id, target_currency_id)
-            )
-        """);
-            sce.getServletContext().log("DB init: exchange_rates created");
+			for (String sql : schema.split(";")) {
+				String trimmed = sql.trim();
+				if (!trimmed.isEmpty()) {
+					stmt.executeUpdate(trimmed);
+				}
+			}
 
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to initialize database schema", e);
-        }
-    }
+			sce.getServletContext().log("DB init: schema applied");
+
+		} catch (SQLException e) {
+			throw new RuntimeException("Failed to initialize database schema", e);
+		}
+	}
+
+	private String loadSchema() {
+		try (InputStream is = getClass().getClassLoader().getResourceAsStream("schema.sql")) {
+			if (is == null) {
+				throw new RuntimeException("schema.sql not found in classpath");
+			}
+			return new String(is.readAllBytes(), StandardCharsets.UTF_8);
+		} catch (IOException e) {
+			throw new RuntimeException("Failed to read schema.sql", e);
+		}
+	}
 
 }
