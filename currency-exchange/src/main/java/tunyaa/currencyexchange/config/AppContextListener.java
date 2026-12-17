@@ -7,7 +7,6 @@ import jakarta.servlet.annotation.WebListener;
 import tunyaa.currencyexchange.currency.CurrencyRepository;
 import tunyaa.currencyexchange.currency.CurrencyService;
 import tunyaa.currencyexchange.currency.JdbcCurrencyRepository;
-import tunyaa.currencyexchange.exchange.Exchange;
 import tunyaa.currencyexchange.exchange.ExchangeService;
 import tunyaa.currencyexchange.exchange.findcoefficient.FindCoefficient;
 import tunyaa.currencyexchange.exchangerate.ExchangeRateRepository;
@@ -26,7 +25,7 @@ public class AppContextListener implements ServletContextListener {
 		ExchangeRateService exchangeRateService = new ExchangeRateService(exchangeRateRepository,
 				currencyRepository);
 		ExchangeService exchangeService = new ExchangeService(currencyRepository,
-				new FindCoefficient(exchangeRateRepository), new Exchange());
+				new FindCoefficient(exchangeRateRepository));
 
 		ServletContext context = sce.getServletContext();
 
