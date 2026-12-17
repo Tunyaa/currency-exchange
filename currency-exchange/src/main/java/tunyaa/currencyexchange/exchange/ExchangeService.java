@@ -43,8 +43,8 @@ public class ExchangeService {
 		Currency targetCurrency = currencyRepository.findByCode(normalizeTargetCode)
 				.orElseThrow(() -> new CurrencyNotFoundException(normalizeTargetCode));
 		
-		List<ExchangeRate> rates = exchangeRateRepository.findAll();
-		BigDecimal coef = findCoefficient.find(rates, normalizeBaseCode, normalizeTargetCode);
+		//		List<ExchangeRate> rates = exchangeRateRepository.findAll();
+		BigDecimal coef = findCoefficient.find(exchangeRateRepository, normalizeBaseCode, normalizeTargetCode);
 		BigDecimal convertedAmount = exchange.calculate(amount, coef);
 
 		return ExchangeResponse.from(baseCurrency, targetCurrency, coef.setScale(6, RoundingMode.HALF_UP), amount,
