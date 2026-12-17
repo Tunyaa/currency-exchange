@@ -2,25 +2,21 @@ package tunyaa.currencyexchange.exchange;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.List;
-import tunyaa.currencyexchange.exception.CurrencyNotFoundException;
-import tunyaa.currencyexchange.util.CurrencyCodeValidator;
+
 import tunyaa.currencyexchange.currency.Currency;
 import tunyaa.currencyexchange.currency.CurrencyRepository;
-import tunyaa.currencyexchange.exchangerate.ExchangeRate;
-import tunyaa.currencyexchange.exchangerate.ExchangeRateRepository;
+import tunyaa.currencyexchange.exception.CurrencyNotFoundException;
 import tunyaa.currencyexchange.exchange.findcoefficient.FindCoefficient;
+import tunyaa.currencyexchange.util.CurrencyCodeValidator;
 
 public class ExchangeService {
 
-	private final ExchangeRateRepository exchangeRateRepository;
 	private final CurrencyRepository currencyRepository;
 	private final FindCoefficient findCoefficient;
 	private final Exchange exchange;
 
-	public ExchangeService(ExchangeRateRepository exchangeRateRepository, CurrencyRepository currencyRepository,
+	public ExchangeService(CurrencyRepository currencyRepository,
 			FindCoefficient findCoefficient, Exchange exchange) {
-		this.exchangeRateRepository = exchangeRateRepository;
 		this.currencyRepository = currencyRepository;
 		this.findCoefficient = findCoefficient;
 		this.exchange = exchange;
@@ -42,9 +38,8 @@ public class ExchangeService {
 				.orElseThrow(() -> new CurrencyNotFoundException(normalizeBaseCode));
 		Currency targetCurrency = currencyRepository.findByCode(normalizeTargetCode)
 				.orElseThrow(() -> new CurrencyNotFoundException(normalizeTargetCode));
-		
-		//		List<ExchangeRate> rates = exchangeRateRepository.findAll();
-		BigDecimal coef = findCoefficient.find(exchangeRateRepository, normalizeBaseCode, normalizeTargetCode);
+
+		BigDecimal coef = findCoefficient.find(normalizeBaseCode, normalizeTargetCode);
 		BigDecimal convertedAmount = exchange.calculate(amount, coef);
 
 		return ExchangeResponse.from(baseCurrency, targetCurrency, coef.setScale(6, RoundingMode.HALF_UP), amount,

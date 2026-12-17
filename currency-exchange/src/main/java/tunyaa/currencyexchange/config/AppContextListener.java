@@ -25,8 +25,8 @@ public class AppContextListener implements ServletContextListener {
 		CurrencyService currencyService = new CurrencyService(currencyRepository);
 		ExchangeRateService exchangeRateService = new ExchangeRateService(exchangeRateRepository,
 				currencyRepository);
-		ExchangeService exchangeService = new ExchangeService(exchangeRateRepository, currencyRepository,
-				new FindCoefficient(), new Exchange());
+		ExchangeService exchangeService = new ExchangeService(currencyRepository,
+				new FindCoefficient(exchangeRateRepository), new Exchange());
 
 		ServletContext context = sce.getServletContext();
 
@@ -35,7 +35,7 @@ public class AppContextListener implements ServletContextListener {
 		context.setAttribute("exchangeService", exchangeService);
 
 		sce.getServletContext().log("AppContextListener: services initialized");
-		
+
 	}
 
 }
