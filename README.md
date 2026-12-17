@@ -140,69 +140,61 @@ json
 Все ошибки возвращаются в едином формате:
 
 
-Архитектура
 
-HTTP-запрос
+## Структура проекта
+
+
+src/
+└── main/
+    ├── java/
+    │   └── tunyaa/
+    │       └── currencyexchange/
+    │           ├── config/
+    │           │   ├── AppContextListener.java       # Создание зависимостей, ServletContext
+    │           │   ├── DatabaseInitializer.java      # Применяет schema.sql при старте
+    │           │   └── DbConfig.java                 # URL БД (db.properties + DB_URL)
+    │           │
+    │           ├── currency/
+    │           │   ├── Currency.java
+    │           │   ├── CurrencyController.java       # GET /currency/{code}
+    │           │   ├── CurrencyListController.java   # GET, POST /currencies
+    │           │   ├── CurrencyRepository.java
+    │           │   ├── CurrencyResponse.java          # DTO
+    │           │   ├── CurrencyService.java
+    │           │   └── JdbcCurrencyRepository.java
+    │           │
+    │           ├── exception/
+    │           │   ├── CurrencyNotFoundException.java
+    │           │   ├── DuplicateException.java
+    │           │   ├── ExchangeRateNotFoundException.java
+    │           │   ├── RateNotFoundException.java
+    │           │   └── RepositoryException.java
+    │           │
+    │           ├── exchange/
+    │           │   ├── ExchangeController.java       # GET /exchange
+    │           │   ├── ExchangeResponse.java          # DTO
+    │           │   ├── ExchangeService.java           # Оркестрация + calculate
+    │           │   └── findcoefficient/
+    │           │       └── FindCoefficient.java      # Прямой / обратный / транзит через USD
+    │           │
+    │           ├── exchangerate/
+    │           │   ├── ExchangeRate.java
+    │           │   ├── ExchangeRateController.java   # GET, POST /exchangeRates
+    │           │   ├── ExchangeRatePairController.java # GET, PATCH /exchangeRate/{pair}
+    │           │   ├── ExchangeRateRepository.java
+    │           │   ├── ExchangeRateResponse.java      # DTO
+    │           │   ├── ExchangeRateService.java
+    │           │   └── JdbcExchangeRateRepository.java
+    │           │
+    │           ├── filter/
+    │           │   └── ExceptionHandlingFilter.java
+    │           │
+    │           └── util/
+    │               ├── CurrencyCodeValidator.java   # [A-Z]{3}, trim, toUpperCase
+    │               ├── ErrorResponse.java             # DTO ошибки
+    │               └── JsonUtil.java                  # Jackson ObjectMapper
     │
-    ▼
-CorsFilter ──► ExceptionHandlingFilter ──► Servlet (Controller)
-                                               │
-                                               ▼
-                                            Service
-                                               │
-                              ┌────────────────┼────────────────┐
-                              ▼                ▼                ▼
-                       Repository        FindCoefficient    (валидация)
-                              │                │
-                              ▼                ▼
-                          SQLite (JDBC)    ExchangeRate
-
-
-
-Структура проекта
-
-src/main/java/tunyaa/currencyexchange/
-├── config/
-│   ├── AppContextListener.java      # создание зависимостей, ServletContext
-│   ├── DatabaseInitializer.java     # применяет schema.sql при старте
-│   └── DbConfig.java                # URL БД (db.properties + DB_URL)
-├── currency/
-│   ├── Currency.java
-│   ├── CurrencyController.java      # GET /currency/{code}
-│   ├── CurrencyListController.java  # GET, POST /currencies
-│   ├── CurrencyRepository.java
-│   ├── CurrencyResponse.java        # DTO
-│   ├── CurrencyService.java
-│   └── JdbcCurrencyRepository.java
-├── exception/
-│   ├── CurrencyNotFoundException.java
-│   ├── DuplicateException.java
-│   ├── ExchangeRateNotFoundException.java
-│   ├── RateNotFoundException.java
-│   └── RepositoryException.java
-├── exchange/
-│   ├── ExchangeController.java      # GET /exchange
-│   ├── ExchangeResponse.java        # DTO
-│   ├── ExchangeService.java         # оркестрация + calculate
-│   └── findcoefficient/
-│       └── FindCoefficient.java     # прямой / обратный / транзит через USD
-├── exchangerate/
-│   ├── ExchangeRate.java
-│   ├── ExchangeRateController.java      # GET, POST /exchangeRates
-│   ├── ExchangeRatePairController.java  # GET, PATCH /exchangeRate/{pair}
-│   ├── ExchangeRateRepository.java
-│   ├── ExchangeRateResponse.java        # DTO
-│   ├── ExchangeRateService.java
-│   └── JdbcExchangeRateRepository.java
-├── filter/
-│   └── ExceptionHandlingFilter.java
-└── util/
-    ├── CurrencyCodeValidator.java   # [A-Z]{3}, trim, toUpperCase
-    ├── ErrorResponse.java           # DTO ошибки
-    └── JsonUtil.java                # Jackson ObjectMapper
-
-
-src/main/resources/
-├── db.properties      # db.url=jdbc:sqlite:exchange.db
-└── schema.sql         # CREATE TABLE currencies, exchange_rates
+    └── resources/
+        ├── db.properties                             # db.url=jdbc:sqlite:exchange.db
+        └── schema.sql                                # CREATE TABLE currencies, exchange_rates
 
