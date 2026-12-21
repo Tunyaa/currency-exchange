@@ -1,7 +1,6 @@
 package tunyaa.currencyexchange.exchangerate;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -9,15 +8,22 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import javax.sql.DataSource;
+
+import tunyaa.currencyexchange.currency.Currency;
 import tunyaa.currencyexchange.exception.DuplicateException;
 import tunyaa.currencyexchange.exception.ExchangeRateNotFoundException;
 import tunyaa.currencyexchange.exception.RepositoryException;
-import tunyaa.currencyexchange.config.DbConfig;
-import tunyaa.currencyexchange.currency.Currency;
 
 public class JdbcExchangeRateRepository implements ExchangeRateRepository {
+    
+	private final DataSource dataSource;
 
-	private static final String URL = DbConfig.getUrl();
+	public JdbcExchangeRateRepository(DataSource dataSource) {
+		this.dataSource = dataSource;
+	}
+
 	private static final String SELECT = """
 			           SELECT
 			                       er.id AS rate_id,
@@ -38,7 +44,7 @@ public class JdbcExchangeRateRepository implements ExchangeRateRepository {
 	public List<ExchangeRate> findAll() {
 		String sql = SELECT + " ORDER BY er.id";
 
-		try (Connection connection = DriverManager.getConnection(URL);
+		try (Connection connection = dataSource.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql);
 				ResultSet resultSet = statement.executeQuery()) {
 
@@ -58,7 +64,7 @@ public class JdbcExchangeRateRepository implements ExchangeRateRepository {
 	public Optional<ExchangeRate> findByPair(String baseCode, String targetCode) {
 		String sql = SELECT + " WHERE bc.code = ? AND tc.code = ?";
 
-		try (Connection connection = DriverManager.getConnection(URL);
+		try (Connection connection = dataSource.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
 
 			statement.setString(1, baseCode);
@@ -80,7 +86,7 @@ public class JdbcExchangeRateRepository implements ExchangeRateRepository {
 	public ExchangeRate save(ExchangeRate exchangeRate) {
 		String sql = "INSERT INTO exchange_rates (base_currency_id, target_currency_id, rate) VALUES (?, ?, ?)";
 
-		try (Connection connection = DriverManager.getConnection(URL);
+		try (Connection connection = dataSource.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
 			statement.setLong(1, exchangeRate.getBaseCurrency().getId());
@@ -116,7 +122,7 @@ public class JdbcExchangeRateRepository implements ExchangeRateRepository {
 	public ExchangeRate update(ExchangeRate exchangeRate) {
 		String sql = "UPDATE exchange_rates SET rate = ? WHERE id = ?";
 
-		try (Connection connection = DriverManager.getConnection(URL);
+		try (Connection connection = dataSource.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
 
 			statement.setBigDecimal(1, exchangeRate.getRate());

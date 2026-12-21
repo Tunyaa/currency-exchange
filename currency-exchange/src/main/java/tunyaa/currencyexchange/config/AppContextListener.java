@@ -1,5 +1,7 @@
 package tunyaa.currencyexchange.config;
 
+import com.zaxxer.hikari.HikariDataSource;
+
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
@@ -16,25 +18,50 @@ import tunyaa.currencyexchange.exchangerate.JdbcExchangeRateRepository;
 @WebListener
 public class AppContextListener implements ServletContextListener {
 
+	private HikariDataSource dataSource;
+
 	@Override
 	public void contextInitialized(ServletContextEvent sce) {
-		CurrencyRepository currencyRepository = new JdbcCurrencyRepository();
-		ExchangeRateRepository exchangeRateRepository = new JdbcExchangeRateRepository();
+		dataSource = DataSourceFactory.create();
 
-		CurrencyService currencyService = new CurrencyService(currencyRepository);
-		ExchangeRateService exchangeRateService = new ExchangeRateService(exchangeRateRepository,
-				currencyRepository);
-		ExchangeService exchangeService = new ExchangeService(currencyRepository,
-				new FindCoefficient(exchangeRateRepository));
+		try {
+			sce.getServletContext().log("DB init START");
 
-		ServletContext context = sce.getServletContext();
+			DatabaseInitializer initializer = new DatabaseInitializer(dataSource);
 
-		context.setAttribute("currencyService", currencyService);
-		context.setAttribute("exchangeRateService", exchangeRateService);
-		context.setAttribute("exchangeService", exchangeService);
+			initializer.initialize();
 
-		sce.getServletContext().log("AppContextListener: services initialized");
+			sce.getServletContext().log("DB init: schema applied");
 
+			CurrencyRepository currencyRepository = new JdbcCurrencyRepository(dataSource);
+			ExchangeRateRepository exchangeRateRepository = new JdbcExchangeRateRepository(dataSource);
+
+			CurrencyService currencyService = new CurrencyService(currencyRepository);
+			ExchangeRateService exchangeRateService = new ExchangeRateService(exchangeRateRepository,
+					currencyRepository);
+			ExchangeService exchangeService = new ExchangeService(currencyRepository,
+					new FindCoefficient(exchangeRateRepository));
+
+			ServletContext context = sce.getServletContext();
+
+			context.setAttribute("currencyService", currencyService);
+			context.setAttribute("exchangeRateService", exchangeRateService);
+			context.setAttribute("exchangeService", exchangeService);
+
+			sce.getServletContext().log("AppContextListener: services initialized");
+
+		} catch (RuntimeException | Error e) {
+			dataSource.close();
+			throw e;
+		}
+
+	}
+
+	@Override
+	public void contextDestroyed(ServletContextEvent sce) {
+		if (dataSource != null) {
+			dataSource.close();
+		}
 	}
 
 }

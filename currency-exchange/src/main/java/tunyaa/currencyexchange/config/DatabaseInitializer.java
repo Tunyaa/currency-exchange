@@ -1,46 +1,40 @@
 package tunyaa.currencyexchange.config;
 
-import jakarta.servlet.ServletContextEvent;
-import jakarta.servlet.ServletContextListener;
-import jakarta.servlet.annotation.WebListener;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-@WebListener
-public class DatabaseInitializer implements ServletContextListener {
+import javax.sql.DataSource;
 
-	@Override
-	public void contextInitialized(ServletContextEvent sce) {
-		sce.getServletContext().log("DB init START, URL = " + DbConfig.getUrl());
+public class DatabaseInitializer {
 
-		try {
-			Class.forName("org.sqlite.JDBC");
-		} catch (ClassNotFoundException e) {
-			throw new RuntimeException("SQLite driver not found", e);
-		}
+	private final DataSource dataSource;
+
+	public DatabaseInitializer(DataSource dataSource) {
+		this.dataSource = dataSource;
+	}
+
+	public void initialize() {
 
 		String schema = loadSchema();
 
-		try (Connection conn = DriverManager.getConnection(DbConfig.getUrl());
-				Statement stmt = conn.createStatement()) {
+		try (Connection connection = dataSource.getConnection();
+				Statement stmt = connection.createStatement()) {
 
 			for (String sql : schema.split(";")) {
 				String trimmed = sql.trim();
+
 				if (!trimmed.isEmpty()) {
 					stmt.executeUpdate(trimmed);
 				}
 			}
 
-			sce.getServletContext().log("DB init: schema applied");
-
 		} catch (SQLException e) {
-			throw new RuntimeException("Failed to initialize database schema", e);
+			throw new RuntimeException(
+					"Failed to initialize database schema", e);
 		}
 	}
 
