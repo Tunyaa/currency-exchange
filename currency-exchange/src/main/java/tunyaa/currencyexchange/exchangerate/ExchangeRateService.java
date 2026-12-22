@@ -4,71 +4,79 @@ import java.math.BigDecimal;
 import java.util.List;
 import tunyaa.currencyexchange.exception.CurrencyNotFoundException;
 import tunyaa.currencyexchange.exception.ExchangeRateNotFoundException;
+import tunyaa.currencyexchange.exception.RepositoryException;
 import tunyaa.currencyexchange.util.CurrencyCodeValidator;
 import tunyaa.currencyexchange.currency.Currency;
 import tunyaa.currencyexchange.currency.CurrencyRepository;
 
 public class ExchangeRateService {
 
-    private final ExchangeRateRepository exchangeRateRepository;
-    private final CurrencyRepository currencyRepository;
+	private final ExchangeRateRepository exchangeRateRepository;
+	private final CurrencyRepository currencyRepository;
 
-    public ExchangeRateService(ExchangeRateRepository exchangeRateRepository, CurrencyRepository currencyRepository) {
-        this.exchangeRateRepository = exchangeRateRepository;
-        this.currencyRepository = currencyRepository;
-    }
+	public ExchangeRateService(ExchangeRateRepository exchangeRateRepository, CurrencyRepository currencyRepository) {
+		this.exchangeRateRepository = exchangeRateRepository;
+		this.currencyRepository = currencyRepository;
+	}
 
-    public List<ExchangeRate> getExchangeRates() {
-        return exchangeRateRepository.findAll();
-    }
+	public List<ExchangeRate> getExchangeRates() {
+		return exchangeRateRepository.findAll();
+	}
 
-    public ExchangeRate getExchangeRate(String baseCode, String targetCode) {
-        String normalizeBaseCode = CurrencyCodeValidator.normalizeAndValidate(baseCode);
-        String normalizeTargetCode = CurrencyCodeValidator.normalizeAndValidate(targetCode);
-        return exchangeRateRepository.findByPair(normalizeBaseCode, normalizeTargetCode)
-                .orElseThrow(() -> new ExchangeRateNotFoundException("ExchangeRate not found! " + normalizeBaseCode + " - " + normalizeTargetCode + "."));
-    }
+	public ExchangeRate getExchangeRate(String baseCode, String targetCode) {
+		String normalizeBaseCode = CurrencyCodeValidator.normalizeAndValidate(baseCode);
+		String normalizeTargetCode = CurrencyCodeValidator.normalizeAndValidate(targetCode);
 
-    public ExchangeRate addExchangeRate(String baseCode, String targetCode, BigDecimal rate) {
-        if (rate == null || rate.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Rate must be positive");
-        }
+		if (normalizeBaseCode.equals(normalizeTargetCode)) {
+			throw new IllegalArgumentException("Cannot exchange to itself");
+		}
+		return exchangeRateRepository.findByPair(normalizeBaseCode, normalizeTargetCode)
+				.orElseThrow(() -> new ExchangeRateNotFoundException(
+						"ExchangeRate not found! " + normalizeBaseCode + " - " + normalizeTargetCode + "."));
+	}
 
-        String normalizeBaseCode = CurrencyCodeValidator.normalizeAndValidate(baseCode);
-        String normalizeTargetCode = CurrencyCodeValidator.normalizeAndValidate(targetCode);
+	public ExchangeRate addExchangeRate(String baseCode, String targetCode, BigDecimal rate) {
+		if (rate == null || rate.compareTo(BigDecimal.ZERO) <= 0) {
+			throw new IllegalArgumentException("Rate must be positive");
+		}
 
-        if (normalizeBaseCode.equals(normalizeTargetCode)) {
-            throw new IllegalArgumentException("Cannot create a exchange rate to itself");
-        }
+		String normalizeBaseCode = CurrencyCodeValidator.normalizeAndValidate(baseCode);
+		String normalizeTargetCode = CurrencyCodeValidator.normalizeAndValidate(targetCode);
 
-        Currency baseCurrency = currencyRepository.findByCode(normalizeBaseCode).orElseThrow(() -> new CurrencyNotFoundException(normalizeBaseCode));
-        Currency targetCurrency = currencyRepository.findByCode(normalizeTargetCode).orElseThrow(() -> new CurrencyNotFoundException(normalizeTargetCode));
-        ExchangeRate exchangeRate = new ExchangeRate(baseCurrency, targetCurrency, rate);
-        return exchangeRateRepository.save(exchangeRate);
-    }
+		if (normalizeBaseCode.equals(normalizeTargetCode)) {
+			throw new IllegalArgumentException("Cannot create a exchange rate to itself");
+		}
 
-    public ExchangeRate updateExchangeRate(String baseCode, String targetCode, BigDecimal rate) {
-        if (rate == null || rate.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Rate must be positive");
-        }
+		Currency baseCurrency = currencyRepository.findByCode(normalizeBaseCode)
+				.orElseThrow(() -> new CurrencyNotFoundException(normalizeBaseCode));
+		Currency targetCurrency = currencyRepository.findByCode(normalizeTargetCode)
+				.orElseThrow(() -> new CurrencyNotFoundException(normalizeTargetCode));
+		ExchangeRate exchangeRate = new ExchangeRate(baseCurrency, targetCurrency, rate);
+		return exchangeRateRepository.save(exchangeRate);
+	}
 
-        String normalizeBaseCode = CurrencyCodeValidator.normalizeAndValidate(baseCode);
-        String normalizeTargetCode = CurrencyCodeValidator.normalizeAndValidate(targetCode);
+	public ExchangeRate updateExchangeRate(String baseCode, String targetCode, BigDecimal rate) {
+		if (rate == null || rate.compareTo(BigDecimal.ZERO) <= 0) {
+			throw new IllegalArgumentException("Rate must be positive");
+		}
 
-        if (normalizeBaseCode.equals(normalizeTargetCode)) {
-            throw new IllegalArgumentException("Base currency matches the target currency");
-        }
+		String normalizeBaseCode = CurrencyCodeValidator.normalizeAndValidate(baseCode);
+		String normalizeTargetCode = CurrencyCodeValidator.normalizeAndValidate(targetCode);
 
-        ExchangeRate existing = getExchangeRate(
-                normalizeBaseCode,
-                normalizeTargetCode);
+		if (normalizeBaseCode.equals(normalizeTargetCode)) {
+			throw new IllegalArgumentException("Base currency matches the target currency");
+		}
 
-        ExchangeRate updated = new ExchangeRate(
-                existing.getId(),
-                existing.getBaseCurrency(),
-                existing.getTargetCurrency(),
-                rate);
+		ExchangeRate existing = getExchangeRate(
+				normalizeBaseCode,
+				normalizeTargetCode);
 
-        return exchangeRateRepository.update(updated);
-    }
+		ExchangeRate updated = new ExchangeRate(
+				existing.getId(),
+				existing.getBaseCurrency(),
+				existing.getTargetCurrency(),
+				rate);
+
+		return exchangeRateRepository.update(updated);
+	}
 }
